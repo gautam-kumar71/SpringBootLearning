@@ -84,4 +84,42 @@ public class TodoController {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message",String.format("Todo with id : %s not found",todoId)));
     }
 
+    @DeleteMapping("/{todoId}")
+    public ResponseEntity<String> deleteTodo(@PathVariable Long todoId)
+    {
+//        while(it.hasNext())
+//        {
+//            Todo tempTodo=it.next();
+//            if(tempTodo.getId()==todoId)
+//            {
+//                it.remove();
+//            }
+//        }
+//        todoList.removeIf(tempTodo -> tempTodo.getId() == todoId);
+        todoList.removeIf(tempTodo->tempTodo.getId()==todoId);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).body(String.format("Todo: %s deleted successfully",todoId));
+    }
+
+    @PatchMapping("/{todoId}")
+    public ResponseEntity<Todo> patchTodo(@PathVariable Long todoId,@RequestBody Map<String,Object> updates) {
+        //finding the Todo by its id first
+        Todo foundTodo = todoList.stream().filter(x -> x.getId() == todoId).findFirst().orElseThrow(()->new RuntimeException("Todo not found"));
+        if (foundTodo!=null) {
+            updates.forEach((key, value) ->
+                    {
+                        switch (key) {
+                            case "id"->foundTodo.setId((Integer) value);
+                            case "completed"->foundTodo.setCompleted((Boolean) value);
+                            case "title"-> foundTodo.setTitle((String) value);
+                            case "userId"-> foundTodo.setUserId((Integer) value);
+                            default -> throw new IllegalArgumentException("Arguments provided for update isn't valid");
+                        }
+                    }
+            );
+            return ResponseEntity.ok().body(foundTodo);
+        }
+
+        return ResponseEntity.notFound().build();
+    }
+
 }
