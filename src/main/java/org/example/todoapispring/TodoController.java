@@ -38,10 +38,16 @@ public class TodoController {
 
     //same thing as above but using response entity
     @GetMapping("/")
-    public ResponseEntity<List<Todo>> getTodo() {
-        System.out.println("todos returned successfully");
-//      return ResponseEntity.ok(todoList);
-        return ResponseEntity.status(HttpStatus.OK).body(todoList);
+    public ResponseEntity<List<Todo>> getTodo(@RequestParam(required = false,defaultValue = "true") Boolean isCompleted) {
+//        System.out.println("all todos returned successfully");
+//        return ResponseEntity.ok(todoList);
+//        return ResponseEntity.status(HttpStatus.OK).body(todoList);
+
+
+//        returning only the todos which are completed
+
+         List<Todo>completedTodos=todoList.stream().filter(x->x.isCompleted()==isCompleted).toList();
+         return ResponseEntity.status(HttpStatus.OK).body(completedTodos);
 
     }
 
@@ -87,6 +93,7 @@ public class TodoController {
     @DeleteMapping("/{todoId}")
     public ResponseEntity<String> deleteTodo(@PathVariable Long todoId)
     {
+//        Iterator iterator=todoList.iterator();
 //        while(it.hasNext())
 //        {
 //            Todo tempTodo=it.next();
@@ -95,7 +102,7 @@ public class TodoController {
 //                it.remove();
 //            }
 //        }
-//        todoList.removeIf(tempTodo -> tempTodo.getId() == todoId);
+
         todoList.removeIf(tempTodo->tempTodo.getId()==todoId);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).body(String.format("Todo: %s deleted successfully",todoId));
     }
