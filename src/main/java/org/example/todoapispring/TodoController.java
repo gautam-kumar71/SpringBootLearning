@@ -1,6 +1,8 @@
 package org.example.todoapispring;
 
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -13,16 +15,48 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/todos")
+
 public class TodoController {
+
 
     private static List<Todo> todoList;
 
-    public TodoController() {
+    /**
+     * field injection is not recommend
+     */
+
+//   here, field injection getting done by the autowired annotation
+//    @Autowired
+//    @Qualifier("AnotherTodoService")
+//    private TodoService todoService; //dependency inversion principle
+//
+//    public TodoController() {
+//        todoList = new ArrayList<>();
+//        todoList.add(new Todo(1, true, "football", 120));
+//        todoList.add(new Todo(2, false, "bathing", 120));
+//        todoList.add(new Todo(3, true, "studying", 120));
+//    }
+
+
+    /**
+     * preferred way,constructor injection
+     */
+
+    //constructor injection
+    private TodoService todoService; //dependency inversion principle
+    private TodoService todoService2;
+
+    public TodoController(@Qualifier("AnotherTodoService") TodoService todoService,@Qualifier("FakeTodoService") TodoService todoService2)
+    {
         todoList = new ArrayList<>();
         todoList.add(new Todo(1, true, "football", 120));
         todoList.add(new Todo(2, false, "bathing", 120));
         todoList.add(new Todo(3, true, "studying", 120));
+        this.todoService=todoService;
+        this.todoService2=todoService2;
     }
+
+
 
     /*
           Get all Todos
@@ -41,12 +75,13 @@ public class TodoController {
     public ResponseEntity<List<Todo>> getTodo(@RequestParam(required = false,defaultValue = "true") Boolean isCompleted) {
 //        System.out.println("all todos returned successfully");
 //        return ResponseEntity.ok(todoList);
-//        return ResponseEntity.status(HttpStatus.OK).body(todoList);
+//        return ResponseEntity.status(HttpStatus.OK).body(todoList);//another way
 
 
 //        returning only the todos which are completed
-
          List<Todo>completedTodos=todoList.stream().filter(x->x.isCompleted()==isCompleted).toList();
+         System.out.println(todoService.messageService());
+         System.out.println(todoService2.messageService());
          return ResponseEntity.status(HttpStatus.OK).body(completedTodos);
 
     }
@@ -65,7 +100,9 @@ public class TodoController {
 //    }
 
 
-    //another way to do the above thing manually is by like this using ResponseEntity
+    /**
+     * another way to do the above thing manually is by like this using ResponseEntity
+     */
     @PostMapping("/")
     public ResponseEntity<Todo> postTodo(@RequestBody Todo newTodo) {
         todoList.add(newTodo);
@@ -73,7 +110,7 @@ public class TodoController {
     }
 
 
-    /*
+    /**
           Get Todo By id
      */
 
@@ -119,7 +156,7 @@ public class TodoController {
                             case "completed"->foundTodo.setCompleted((Boolean) value);
                             case "title"-> foundTodo.setTitle((String) value);
                             case "userId"-> foundTodo.setUserId((Integer) value);
-                            default -> throw new IllegalArgumentException("Arguments provided for update isn't valid");
+                            default -> throw new IllegalArgumentException("Arguments provided for update isn't valid...");
                         }
                     }
             );
