@@ -80,7 +80,7 @@ public class TodoController {
 
 //        returning only the todos which are completed
          List<Todo>completedTodos=todoList.stream().filter(x->x.isCompleted()==isCompleted).toList();
-         System.out.println(todoService.messageService());
+//         System.out.println(todoService.messageService());
          System.out.println(todoService2.messageService());
          return ResponseEntity.status(HttpStatus.OK).body(completedTodos);
 
